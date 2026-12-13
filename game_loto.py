@@ -85,61 +85,65 @@ class LotoGame():
         return self.numbers.pop()
 
 
-name = input('Введите ваше имя: ')                                                          # имя игрока
-human_player = HumanPlayer(name)                                                            # объявляем игрка
-bot_player = BotPlayer('Бот')                                                               # объявляем бота
+def main():
+    name = input('Введите ваше имя: ')                                                          # имя игрока
+    human_player = HumanPlayer(name)                                                            # объявляем игрка
+    bot_player = BotPlayer('Бот')                                                               # объявляем бота
 
-game = LotoGame(human_player, bot_player)                                                   # объявляем игру
-while True:
-    number = game.get_number()                                                              # извлекаем боченок
-    print(f'Выпало число: {number}')
-    action = bot_player.choose_action(number)                                               # получаем ответ бота
-    if action == True:                                                                      # если ответ бота да
-        bot_player.player_card.add_number(number)                                           # вчеркиваем число
-    else:                                                                                   # иначе
-        print('Пропуск')                                                                    # пропускаем
+    game = LotoGame(human_player, bot_player)                                                   # объявляем игру
+    while True:
+        number = game.get_number()                                                              # извлекаем боченок
+        print(f'Выпало число: {number}')
+        action = bot_player.choose_action(number)                                               # получаем ответ бота
+        if action == True:                                                                      # если ответ бота да
+            bot_player.player_card.add_number(number)                                           # вчеркиваем число
+        else:                                                                                   # иначе
+            print('Пропуск')                                                                    # пропускаем
 
-    has_number = human_player.player_card.check_card_number(number)
+        has_number = human_player.player_card.check_card_number(number)
 
-    print(f'Карта игрока: {bot_player.name}')
-    bot_player.player_card.show_card()
-    print()
-    print()
-    print()
-    print(f'Карта игрока: {human_player.name}')
-    human_player.player_card.show_card()
+        print(f'Карта игрока: {bot_player.name}')
+        bot_player.player_card.show_card()
+        print()
+        print()
+        print()
+        print(f'Карта игрока: {human_player.name}')
+        human_player.player_card.show_card()
 
-    action_human = human_player.choose_action(number)                                       # человек делает выбор
+        action_human = human_player.choose_action(number)                                       # человек делает выбор
 
-    if action_human != has_number:                                                          # если числа в карте нет
-        print(f'Игрок {human_player.name} проиграл, игра окончена.')                        # проигрыш
-        print(f'Победил: {bot_player.name}')
+        if action_human != has_number:                                                          # если числа в карте нет
+            print(f'Игрок {human_player.name} проиграл, игра окончена.')                        # проигрыш
+            print(f'Победил: {bot_player.name}')
+            break
+
+        elif action_human:                                                                      # если человек выбрал вычеркнуть
+            human_player.player_card.add_number(number)                                         # вычеркиваем число
+
+        else:
+            print('пропускаем')
+
+        human_complete = human_player.player_card.is_complete()                                 # проверяем корточки
+        bot_complete = bot_player.player_card.is_complete()
+
+        if bot_complete and human_complete:
+            print('Ничья, игра окончена!')
+
+        elif bot_complete:
+            print(f'Игра окончена, победил {bot_player.name}')
+
+        elif human_complete:
+            print(f'Игра окончена, победил {human_player.name}')
+
+        else:
+            continue
+        print()
+        print()
+        print()
+        print()
+        bot_player.player_card.show_card()
+        human_player.player_card.show_card()
         break
 
-    elif action_human:                                                                      # если человек выбрал вычеркнуть
-        human_player.player_card.add_number(number)                                         # вычеркиваем число
-
-    else:
-        print('пропускаем')
-
-    human_complete = human_player.player_card.is_complete()                                 # проверяем корточки
-    bot_complete = bot_player.player_card.is_complete()
-
-    if bot_complete and human_complete:
-        print('Ничья, игра окончена!')
-
-    elif bot_complete:
-        print(f'Игра окончена, победил {bot_player.name}')
-
-    elif human_complete:
-        print(f'Игра окончена, победил {human_player.name}')
-
-    else:
-        continue
-    print()
-    print()
-    print()
-    print()
-    bot_player.player_card.show_card()
-    human_player.player_card.show_card()
-    break
+if __name__ == '__main__':
+    main()
