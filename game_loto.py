@@ -22,6 +22,12 @@ class Card:
                     return True                                             # возвращаем true
         return False
 
+    #NEW
+    def __contains__(self, number):
+        return self.check_card_number(number)
+
+
+
     def add_number(self, number):                                           # добовляем число в карту
         if self.check_card_number(number):                                  # если нашли место
             self.del_numbers.add(number)
@@ -48,12 +54,40 @@ class Card:
             print()
         print(f'-----------------------------------')
 
+    #NEW
+    def __str__(self):
+        rows = []
+        for row in self.card:
+            columns = []
+            for cell in row:
+                if cell is None:
+                    shown = ' '
+                elif cell in self.del_numbers:
+                    shown = '-'
+                else:
+                    shown = cell
+                columns.append(f'{shown:>3}')
+            rows.append(' '.join(columns))
+        return '\n'.join(rows)
+
+    #NEW
+    def __eq__(self, other):
+        return self.card == other.card and self.del_numbers == other.del_numbers
 
 
 class Player:
     def __init__(self, name):
         self.name = name
         self.player_card = Card()
+
+    #NEW
+    def __str__(self):
+        return f'Игрок: {self.name}'
+
+    #NEW
+    def __eq__(self, other):
+        return self.name == other.name
+
 
 class HumanPlayer(Player):
     def choose_action(self, number):
@@ -83,6 +117,14 @@ class LotoGame():
 
     def get_number(self):
         return self.numbers.pop()
+
+    #NEW
+    def __str__(self):
+        return f'{self.human_player.name} and {self.bot_player.name}'
+
+    #NEW
+    def __eq__(self, other):
+        return self.human_player == other.human_player and self.numbers == other.numbers and self.bot_player == other.bot_player
 
 
 def main():

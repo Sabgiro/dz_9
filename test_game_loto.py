@@ -1,6 +1,6 @@
 from code import interact
 from tarfile import data_filter
-
+from copy import deepcopy
 from game_loto import Card
 from game_loto import BotPlayer
 from game_loto import Player
@@ -185,3 +185,102 @@ def test_main_2(monkeypatch, capsys):
 
     output = capsys.readouterr().out
     assert "проиграл" in output
+
+
+def test_player_str():
+    player = Player('Сава')
+    assert str(player) == 'Игрок: Сава'
+
+
+def test_player_equality():
+    player_1 = Player('Аня')
+    player_2 = Player('Аня')
+    player_3 = Player('Гена')
+
+    assert player_1 == player_2
+    assert player_1 != player_3
+
+def test_str_card():
+    card = Card()
+    one = card.random_numbers[0]
+    text = str(card)
+    assert f'{one:>3}' in text
+
+def test_str_card_after_marked():
+    card = Card()
+    number = card.random_numbers[0]
+    card.add_number(number)
+    text = str(card)
+    assert '  -' in text
+
+def test_card_equality():
+    card_1 = Card()
+    card_2 = deepcopy(card_1)
+    assert card_1 == card_2
+    number = card_1.random_numbers[0]
+    card_1.add_number(number)
+    assert card_1 != card_2
+
+def test_loto_game_str():
+    human = HumanPlayer('Сава')
+    bot = BotPlayer('bot')
+    game = LotoGame(human, bot)
+    text = str(game)
+    assert human.name in text
+    assert bot.name in text
+
+def test_players_str():
+    human = HumanPlayer('human')
+    bot = BotPlayer('bot')
+    assert str(human) == 'Игрок: human'
+    assert str(bot) == 'Игрок: bot'
+
+def test_names_players():
+    human_1 = HumanPlayer('human')
+    human_2 = HumanPlayer('human')
+    human_3 = HumanPlayer('mark')
+    bot_1 = BotPlayer('bot')
+    bot_2 = BotPlayer('bot')
+    bot_3 = BotPlayer('ne_bot')
+    assert human_1 == human_2
+    assert bot_1 == bot_2
+    assert human_1 != human_3
+    assert bot_1 != bot_3
+
+def test_games_eq():
+    game1 = LotoGame(HumanPlayer('human'), BotPlayer('bot'))
+    bot_2 = BotPlayer('nebot')
+    game2 = deepcopy(game1)
+    assert game1 == game2
+    game2.bot_player = bot_2
+    assert game1 != game2
+
+def test_games_eq_2():
+    game1 = LotoGame(HumanPlayer('human'), BotPlayer('bot'))
+    game2 = deepcopy(game1)
+    game1.get_number()
+    assert game1 != game2
+
+def test_loto_game_different_human():
+    game1 = LotoGame(HumanPlayer('human'), BotPlayer('bot'))
+    game2 = deepcopy(game1)
+    game2.human_player = HumanPlayer('no_human')
+    assert game1 != game2
+
+def test_card_equality_different_rows():
+    card = Card()
+    card_2 = deepcopy(card)
+    card_2.card[0], card_2.card[1] = card_2.card[1], card_2.card[0]
+    assert card != card_2
+
+def test_card_number_in_card():
+    card = Card()
+    number = card.random_numbers[0]
+    assert number in card
+    number_2 = 0
+    assert number_2 not in card
+
+
+
+
+
